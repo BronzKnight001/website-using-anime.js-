@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>3D Cube + Path Motion — Luis</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <h1>Luis</h1>
+    <nav class="header-nav">
+      <a class="tool-link" href="https://motion.dev" target="_blank" rel="noopener">Motion One</a>
+      <a class="nav-button" href="scroll.html" aria-label="Open scroll animation page">Open Scroll Page</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="left-column">
+        <h2>Spinning 3D Cube</h2>
+        <div class="scene" aria-hidden="true">
+          <div class="cube" id="cube">
+            <div class="face face-front">1</div>
+            <div class="face face-back">2</div>
+            <div class="face face-right">3</div>
+            <div class="face face-left">4</div>
+            <div class="face face-top">5</div>
+            <div class="face face-bottom">6</div>
+          </div>
+        </div>
+        <p class="note">Cube uses CSS 3D transforms; animation pauses if you prefer reduced motion.</p>
+      </div>
+
+      <div class="right-column">
+        <h2>Motion Along a Path</h2>
+        <div class="path-wrap">
+          <svg viewBox="0 0 800 240" class="path-svg" aria-hidden="true">
+            <path id="track" d="M40,120 C160,20 320,220 440,120 C560,20 720,220 760,120" fill="none" stroke="#e0e6f8" stroke-width="6" stroke-linecap="round"/>
+            <circle class="car" r="10" fill="#ff7a7a" cx="40" cy="120"></circle>
+          </svg>
+        </div>
+        <p class="note">Car follows the SVG path using Motion One helpers (or a JS fallback).</p>
+      </div>
+    </section>
+
+    <section class="cards">
+      <div class="card">Example card A</div>
+      <div class="card">Example card B</div>
+      <div class="card">Example card C</div>
+    </section>
+
+    <section class="summary">
+      <h3>Summary</h3>
+      <p><strong>Usefulness:</strong> CSS 3D is great for simple, performant 3D effects; Motion One makes SVG path motion concise and smooth.</p>
+      <p><strong>Difficulty:</strong> Cube is easy with CSS; path motion requires a small JS helper but is straightforward with Motion One.</p>
+    </section>
+
+    <footer class="footer">
+      <p>Link to Motion One: <a href="https://motion.dev" target="_blank" rel="noopener">motion.dev</a></p>
+      <p><a class="nav-button" href="scroll.html" aria-label="Open scroll animation page">Open Scroll Page</a></p>
+    </footer>
+  </main>
+
+  <!-- Motion One DOM helpers CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@motionone/dom/dist/motion.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+'

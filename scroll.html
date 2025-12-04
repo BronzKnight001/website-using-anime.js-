@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Scroll Animation — Luis</title>
+  <style>
+    :root{
+      --bg:#fff;
+      --box:#ff7a7a;
+      --header-bg:#0b1220;
+      --header-height:64px;
+    }
+
+    html,body{height:100%;margin:0}
+    body{
+      height:200vh;
+      background:linear-gradient(#fff,#eef2ff);
+      font-family:system-ui,Arial,Helvetica,sans-serif;
+      padding-top:var(--header-height); /* avoid content under fixed header */
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* Fixed header centered button */
+    .header{
+      position:fixed;
+      top:0;
+      left:0;
+      right:0;
+      height:var(--header-height);
+      display:flex;
+      align-items:center;
+      justify-content:center; /* center contents horizontally */
+      background:var(--header-bg);
+      color:#fff;
+      z-index:1000;
+      box-shadow:0 4px 12px rgba(2,6,23,0.12);
+    }
+    .header h1{margin:0;font-size:1.05rem;font-weight:600}
+    .nav-button{
+      margin-left:1rem;
+      display:inline-block;
+      padding:0.45rem 0.75rem;
+      background:#fff;
+      color:var(--header-bg);
+      text-decoration:none;
+      border-radius:8px;
+      font-weight:600;
+      box-shadow:0 6px 14px rgba(2,6,23,0.12);
+    }
+
+    /* Hint and track */
+    .hint{
+      position:fixed;
+      right:1rem;
+      top:calc(var(--header-height) + 8px);
+      background:var(--header-bg);
+      color:#fff;
+      padding:0.45rem 0.6rem;
+      border-radius:6px;
+      font-size:0.9rem;
+      z-index:900;
+    }
+
+    .track{
+      position:fixed;
+      left:5%;
+      right:5%;
+      top:50%;
+      height:6px;
+      background:rgba(11,18,32,0.06);
+      border-radius:6px;
+      transform:translateY(-50%);
+      z-index:1;
+    }
+
+    /* 3D cube */
+    .scene{
+      position:fixed;
+      top:calc(50% - 80px); /* vertically center the cube area */
+      left:5%;
+      width:140px;
+      height:140px;
+      perspective:900px;
+      z-index:2;
+      transform:translateY(-50%);
+      will-change:transform;
+    }
+
+    .cube{
+      width:100%;
+      height:100%;
+      position:relative;
+      transform-style:preserve-3d;
+      transform-origin:center center;
+      transition:transform 160ms linear;
+    }
+
+    .face{
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:700;
+      color:#fff;
+      font-size:1.1rem;
+      border-radius:8px;
+      box-shadow:0 6px 18px rgba(2,6,23,0.08);
+    }
+
+    .face-front{background:#2563eb; transform: translateZ(70px)}
+    .face-back{background:#7c3aed; transform: rotateY(180deg) translateZ(70px)}
+    .face-right{background:#10b981; transform: rotateY(90deg) translateZ(70px)}
+    .face-left{background:#f59e0b; transform: rotateY(-90deg) translateZ(70px)}
+    .face-top{background:#ef4444; transform: rotateX(90deg) translateZ(70px)}
+    .face-bottom{background:#06b6d4; transform: rotateX(-90deg) translateZ(70px)}
+
+    /* Make cube smaller on narrow screens */
+    @media (max-width:600px){
+      .scene{width:110px;height:110px; top:50%}
+    }
+
+    /* Respect prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce){
+      .cube{transition:none}
+    }
+  </style>
+</head>
+<body>
+  <header class="header" role="banner">
+    <h1>Luis</h1>
+    <a class="nav-button" href="index.html" aria-label="Return to main page">Back to Main Page</a>
+  </header>
+
+  <div class="hint">Scroll to move the cube</div>
+  <div class="track" aria-hidden="true"></div>
+
+  <!-- 3D cube scene that will move horizontally as the user scrolls -->
+  <div class="scene" aria-hidden="true">
+    <div class="cube" id="cube">
+      <div class="face face-front">1</div>
+      <div class="face face-back">2</div>
+      <div class="face face-right">3</div>
+      <div class="face face-left">4</div>
+      <div class="face face-top">5</div>
+      <div class="face face-bottom">6</div>
+    </div>
+  </div>
+
+  <script>
+    // Scroll-driven horizontal motion for the 3D cube
+    (function () {
+      const scene = document.querySelector('.scene');
+      const cube = document.getElementById('cube');
+      if (!scene || !cube) return;
+
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) {
+        // Place cube at left margin if user prefers reduced motion
+        scene.style.left = '5%';
+        return;
+      }
+
+      // Compute horizontal range: from left margin (5%) to right margin (5%)
+      function updatePosition() {
+        const leftMargin = window.innerWidth * 0.05;
+        const rightMargin = window.innerWidth * 0.05;
+        const maxX = window.innerWidth - scene.offsetWidth - leftMargin - rightMargin;
+        const scrollable = document.body.scrollHeight - window.innerHeight;
+        const progress = scrollable > 0 ? window.scrollY / scrollable : 0;
+        const x = leftMargin + progress * maxX;
+
+        // Move the scene container horizontally
+        scene.style.transform = `translateX(${x}px) translateY(-50%)`;
+
+        // Add a subtle 3D rotation based on scroll progress for visual interest
+        const rotateY = (progress - 0.5) * 40; // -20deg .. +20deg
+        const rotateX = Math.sin(progress * Math.PI * 2) * 6; // small X wobble
+        cube.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(0)`;
+      }
+
+      // Throttle updates with requestAnimationFrame
+      let ticking = false;
+      function onScroll() {
+        if (!ticking) {
+          window.requestAnimationFrame(() => {
+            updatePosition();
+            ticking = false;
+          });
+          ticking = true;
+        }
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', updatePosition);
+
+      // initialize
+      updatePosition();
+    })();
+  </script>
+</body>
+</html>

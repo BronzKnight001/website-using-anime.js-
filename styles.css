@@ -1,0 +1,105 @@
+/* Basic layout and responsive grid */
+*{box-sizing:border-box}
+:root{
+  --bg:#f6f8fb;
+  --card:#ffffff;
+  --accent:#0b1220;
+  --muted:#6b7280;
+}
+body{
+  margin:0;
+  font-family:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background:var(--bg);
+  color:#0b1220;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+.site-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:1rem;
+  background:var(--accent);
+  color:#fff;
+}
+.site-header h1{margin:0;font-size:1.25rem}
+.tool-link{color:#9be7ff;text-decoration:none;font-size:0.95rem}
+
+/* Hero layout */
+.hero{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:2rem;
+  padding:2rem;
+  align-items:start;
+}
+.left-column, .right-column{background:linear-gradient(180deg,#fff,#fbfdff);padding:1rem;border-radius:10px;box-shadow:0 6px 18px rgba(2,6,23,0.06)}
+h2{margin-top:0}
+
+/* 3D cube scene */
+.scene{
+  width:220px;
+  height:220px;
+  perspective:900px;
+  margin:1rem 0;
+}
+.cube{
+  width:140px;
+  height:140px;
+  position:relative;
+  margin:0 auto;
+  transform-style:preserve-3d;
+  transform:translateZ(-70px);
+  /* default animation via CSS; JS can override if needed */
+  animation: spinCube 6s linear infinite;
+}
+.face{
+  position:absolute;
+  width:140px;
+  height:140px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+  color:#fff;
+  font-size:1.25rem;
+  border-radius:8px;
+  box-shadow:0 6px 18px rgba(2,6,23,0.08);
+}
+.face-front{background:#2563eb; transform: translateZ(70px)}
+.face-back{background:#7c3aed; transform: rotateY(180deg) translateZ(70px)}
+.face-right{background:#10b981; transform: rotateY(90deg) translateZ(70px)}
+.face-left{background:#f59e0b; transform: rotateY(-90deg) translateZ(70px)}
+.face-top{background:#ef4444; transform: rotateX(90deg) translateZ(70px)}
+.face-bottom{background:#06b6d4; transform: rotateX(-90deg) translateZ(70px)}
+
+@keyframes spinCube{
+  from{ transform: translateZ(-70px) rotateX(0deg) rotateY(0deg) }
+  to{ transform: translateZ(-70px) rotateX(360deg) rotateY(360deg) }
+}
+
+/* Path SVG */
+.path-wrap{width:100%;overflow:hidden}
+.path-svg{width:100%;height:220px;display:block}
+
+/* Cards and summary */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;padding:2rem}
+.card{background:var(--card);padding:1rem;border-radius:8px;box-shadow:0 6px 18px rgba(2,6,23,0.06);min-height:100px;display:flex;align-items:center;justify-content:center}
+.summary{padding:2rem;max-width:900px;margin:0 auto}
+.note{color:var(--muted);font-size:0.9rem;margin:0.5rem 0}
+
+/* Footer */
+.footer{padding:1.5rem;text-align:center;color:#444}
+
+/* Responsive */
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr; padding:1rem}
+  .scene{width:180px;height:180px}
+  .cube{width:120px;height:120px}
+  .face{width:120px;height:120px}
+}
+
+/* Respect prefers-reduced-motion: stop animations */
+@media (prefers-reduced-motion: reduce){
+  .cube{animation:none; transform:translateZ(-70px)}
+}
